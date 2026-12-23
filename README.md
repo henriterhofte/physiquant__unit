@@ -32,7 +32,12 @@ In energy software development, the same risks apply on a smaller scale: a megaw
   below). This matters beyond bookkeeping: a meter reading is a **state at an instant**, whereas a
   differenced value is an **average over an interval**. The two carry different units and belong to
   different timestamps, and a name that does not distinguish them invites treating one as the other.
-- For **categorical variables** drawn from a fixed set of values, use `__cat`.
+- For **categorical variables** drawn from a fixed set of values, use `__cat`. The values are labels,
+  so show them as text, also when they look like numbers. The postfix tells software that it can use a
+  categorical type (`category` in `pandas`, a dictionary type in Arrow), which stores each distinct
+  value once in memory.
+- **Version numbers** are categories too: `dsmr_version__cat`, not `dsmr_version__0`. A version is not
+  a fraction: software that shows `__0` as a percentage would turn DSMR version 5.0 into 500%.
 - For **free text and identifiers**, which have no fixed set of values, use `__str`.
 - For **booleans**, use `__bool`. A `__bool` variable may be *nullable*: in `pandas` (`boolean`
   dtype) and in Arrow/Parquet, a boolean column carries missing values natively. Use that rather
@@ -59,6 +64,10 @@ mapping each source field to its converted name, so the boundary is explicit rat
   `g_use_cum__m3` and `g_use__m3_s_1`  
   The first is the position of the meter at one instant; the second is an average over the interval
   between two readings. Only the second may be attached to an interval timestamp.
+
+- The version of the Dutch smart meter requirements that a meter follows, and the type code it reports:  
+  `dsmr_version__cat` and `meter_code__str`  
+  The first is one of a few known versions (`2.2`, `4.2`, `5.0`); the second is an identifier.
 
 - Whether a dwelling has underfloor heating, and whether a quality check found a problem:  
   `has_floor_heating__bool` and `meter_reading_decreased__bool`  
